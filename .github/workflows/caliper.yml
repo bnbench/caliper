@@ -1,0 +1,107 @@
+# Caliper: the library's tests, the Lean proofs and the model against the real contracts.
+#
+# Job 1 builds and tests the TypeScript library on recorded public chain data (no network, no node).
+# Job 2 builds the Lean project and audits it: no unfinished proof, no undisclosed axiom, false claims
+# rejected, vectors reproducible. Job 3 runs the model's vectors on the real contracts and compares what
+# the contracts did on recorded swaps with the model. No job deploys or signs anything or needs a secret.
+name: caliper
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: caliper-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  library:
+    name: Library tests on recorded chain data
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm test
+
+  proofs:
+    name: Lean proofs, axiom audit, vectors
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install elan (the toolchain itself comes from proofs/lean-toolchain)
+        run: |
+          curl -sSfL https://elan.lean-lang.org/elan-init.sh -o elan-init.sh
+          sh elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Toolchain
+        working-directory: proofs
+        run: |
+          cat lean-toolchain
+          lean --version
+          lake --version
+
+      - name: Build, audit, negative tests, vectors, manifest
+        working-directory: proofs
+        run: scripts/check.sh
+
+      - name: Keep the manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: proof-manifest
+          path: proofs/manifest.json
+          if-no-files-found: error
+
+  contracts:
+    name: Model against the real contracts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install elan
+        run: |
+          curl -sSfL https://elan.lean-lang.org/elan-init.sh -o elan-init.sh
+          sh elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Install Foundry
+        uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: v1.7.1
+
+      - name: Build the PoolManager the tests deploy
+        working-directory: contracts
+        run: FOUNDRY_PROFILE=v4 forge build
+
+      - name: Differential tests on the real contracts
+        working-directory: contracts
+        run: forge test --match-path 'test/caliper/*' -vv
+
+      - name: Proof checks, then the model against what the contracts did
+        working-directory: proofs
+        run: scripts/check.sh --with-forge
+
+      - name: Keep the manifest and what the contracts did
+        uses: actions/upload-artifact@v4
+        with:
+          name: proof-manifest-with-contracts
+          path: |
+            proofs/manifest.json
+            contracts/test/caliper/out/*.json
+          if-no-files-found: error

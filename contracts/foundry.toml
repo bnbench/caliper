@@ -1,0 +1,45 @@
+[profile.default]
+src = "src"
+out = "out"
+libs = ["lib"]
+test = "test"
+script = "script"
+solc_version = "0.8.28"
+optimizer = true
+optimizer_runs = 200
+via_ir = false
+# Cancun is a safe subset of what BSC
+# currently runs; re-check before Phase 4 if a newer target is wanted.
+evm_version = "cancun"
+bytecode_hash = "none"
+# test/caliper (Caliper) reads the Lean model's vectors from ../proofs/vectors
+# and writes what the real contracts did to test/caliper/out for `lake exe check` to compare.
+fs_permissions = [
+  { access = "read", path = "./" },
+  { access = "read", path = "../proofs/vectors" },
+  { access = "read-write", path = "./test/caliper/out" },
+]
+
+# Uniswap v4 PoolManager for local tests and BSC testnet only (it is not on BSC testnet). It pins
+# solc 0.8.26 and needs via-IR, so it builds on its own into out-v4: `forge build --profile v4`.
+# Mainnet uses Uniswap's own PoolManager; we never deploy this one there (BUSL-1.1, non-production).
+[profile.v4]
+src = "lib/v4-core/src/PoolManager.sol"
+out = "out-v4"
+test = "lib/v4-core/src/PoolManager.sol"
+script = "lib/v4-core/src/PoolManager.sol"
+solc_version = "0.8.26"
+via_ir = true
+optimizer_runs = 44444444
+evm_version = "cancun"
+bytecode_hash = "none"
+
+[profile.default.fuzz]
+runs = 1000
+
+[profile.ci.fuzz]
+runs = 10000
+
+
+[fmt]
+line_length = 110

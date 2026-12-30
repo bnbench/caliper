@@ -1,0 +1,23 @@
+{
+  "name": "caliper-repo",
+  "private": true,
+  "description": "Caliper: evidence reports, fee receipts and Lean proofs for BNBench coins",
+  "license": "MIT",
+  "packageManager": "pnpm@9.15.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "pnpm -r run build",
+    "typecheck": "pnpm -r run typecheck",
+    "test": "pnpm -r run test",
+    "test:contracts": "cd contracts && FOUNDRY_PROFILE=v4 forge build && forge test",
+    "proofs": "proofs/scripts/check.sh --with-forge",
+    "check:generated": "cd contracts && forge build && cd .. && node packages/caliper/scripts/build-abis.mjs --check && node packages/caliper/scripts/build-references.mjs --check"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  }
+}

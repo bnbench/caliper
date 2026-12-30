@@ -1,0 +1,810 @@
+{
+  "schema": "caliper-proof-manifest/1",
+  "proofDigest": "1b8981da3da69029e2e53bf56c9ccdd612a96d3c8718aab4e6fc697e6730b807",
+  "proof": {
+    "toolchain": {
+      "leanToolchain": "leanprover/lean4:v4.36.0",
+      "lean": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+      "dependencies": []
+    },
+    "sources": {
+      "Caliper/Basic.lean": "3015c28ed2789986af4b612f160cb578c675dff083dd5a60120a333192d12772",
+      "Caliper/Cases.lean": "2652e3e7f8a80758bf58f1996addb8882b84a387a686f2f073d567ec3b16027c",
+      "Caliper/Example.lean": "7426785dc636bb031d9fa2da9e94ff6f4545092bcbc495420eaa1788be4258bd",
+      "Caliper/Fees.lean": "1025f117d9dd63896b1f3ad0c532bbf3c368d7e4bb6c4aa577028aa9d4e57666",
+      "Caliper/Model.lean": "8ecb78709277eb60095ecb183f4f4da76148625e7fe4982325b7104fd38f5dd0",
+      "Caliper/Rates.lean": "bbea6773c05e89adfca7ffec3051be93838646721d22ae07766ad668878637d0",
+      "Caliper/Units.lean": "94572aa17fa0bc6cd82f9c6acfd9c0e8fc3e0e4bfd2cb15538115be2549bf697",
+      "Caliper/Widths.lean": "d6c1402dcd002107100a4097f32626cb0019e0890a1ea73d59a00ec8da492f3d",
+      "Caliper.lean": "c867ea109b4baaf67d7abb38fa7c8a5abac45767e2da60bc3279be9d4a0060b5",
+      "Check.lean": "8f613f018e3b16ef982ffa72468f27b39a28c19a23a2c48f2f632d1a6cdd3d91",
+      "Negative/WrongBacking.lean": "29c53b4fe5df8adfd5ebc96c80bf08a21e666ef4a713973aeed9a83053e75836",
+      "Negative/WrongClaim.lean": "9203746cda09d9eaa32dcfb119af0a5a83b3977b64dacabb31fc5c7cc62a296d",
+      "Negative/WrongSurcharge.lean": "5dbe52b3445824ae6c803f72be58f4ba3bda13384e6845028f94ff8caee33d3e",
+      "Vectors.lean": "82f09faa7f7ef9febf2c69a3f9459c47c5b5ae1131aefc7dcdce2bb8fc87fa2a",
+      "lake-manifest.json": "11e72ec07aa4dcc374aae82ba6f60776d7c9074be92ef2eca7b7676b24de99c1",
+      "lakefile.toml": "9262a9f3e88365fbbdafc058416c8c60d53c7a092b4b3203e94beead52a7de1e",
+      "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
+      "scripts/audit.py": "1a32c042c385eee646f641728ec5f7a7e6ed67bf8d482a4ccd4a24f2fb2dd129",
+      "scripts/check.sh": "15d6b66be7ef69b33d13b652b8e4dcfe392b7080c7697915bea12415701a4f0f",
+      "scripts/manifest.py": "359c15fc4ab6ffff46b49a9c2b256838b93929a3787e909816cfd742f91721f1"
+    },
+    "claims": {
+      "file": "claims.json",
+      "sha256": "34513d681b589077b23e5785628c01fd6a46a1659c45e628a926f5d8b769cb41",
+      "ids": [
+        "fees.conservation",
+        "fees.recipient-shares",
+        "fees.rounding",
+        "fees.dial",
+        "fees.referral",
+        "fees.sitter-protocol-floor",
+        "fees.set1-is-special-case",
+        "sniper.bounded-decaying",
+        "rates.total-below-100",
+        "sitter.waiver",
+        "units.exact-conversion",
+        "units.coverage",
+        "widths.no-overflow",
+        "example.required"
+      ]
+    },
+    "theorems": [
+      {
+        "name": "BNBench.alloc_conserves",
+        "claim": "fees.conservation",
+        "axioms": [
+          "Quot.sound",
+          "propext"
+        ]
+      },
+      {
+        "name": "BNBench.alloc_conserves_v1",
+        "claim": "fees.conservation",
+        "axioms": [
+          "Quot.sound",
+          "propext"
+        ]
+      },
+      {
+        "name": "BNBench.alloc_no_underflow",
+        "claim": "fees.conservation",
+        "axioms": [
+          "Quot.sound",
+          "propext"
+        ]
+      },
+      {
+        "name": "BNBench.alloc_meets_spec",
+        "claim": "fees.recipient-shares",
+        "axioms": [
+          "Quot.sound",
+          "propext"
+        ]
+      },
+      {
+        "name": "BNBench.alloc_meets_spec_v1",
+        "claim": "fees.recipient-shares",
+        "axioms": [
+          "Quot.sound",
+          "propext"
+        ]
+      },
+      {
+        "name": "BNBench.spec_unique",
+        "claim": "fees.recipient-shares",
+        "axioms": [
+          "Quot.sound",
+          "propext"
+        ]
+      },
+      {
+        "name": "BNBench.alloc_protocol_spec",
+        "claim": "fees.recipient-shares",
+        "axioms": [
+          "Quot.sound",
+          "propext"
+        ]
+      },
+      {
+        "name": "BNBench.alloc_buyback_spec",
+        "claim": "fees.recipient-shares",
+        "axioms": [
+          "Quot.sound",
+          "propext"
+        ]
+      },
+      {
+        "name": "BNBench.alloc_creator_spec",
+        "claim": "fees.recipient-shares",
+        "axioms": [
+          "propext"
+        ]
+      },
+      {
+        "name": "BNBench.alloc_referral_spec",
+        "claim": "fees.recipient-shares",
+        "axioms": [
+          "Quot.sound",
+          "propext"
+        ]
+      },
+      {
+        "name": "BNBench.fee_ceil_spec",
+        "claim": "fees.rounding",
+        "axioms": [
+          "Quot.sound",
+          "propext"
+        ]
+      },
+      {
+        "name": "BNBench.fee_grossup_covers",
+        "claim": "fees.rounding",
+        "axioms": [
+          "Quot.sound",
+          "propext"
+        ]
+      },
+      {
+        "name": "BNBench.mulDivCeil_spec",
+        "claim": "fees.rounding",
+        "axioms": [
+          "Quot.sound",
+          "propext"
+        ]
+      },
+      {
+        "name": "BNBench.mulDivFloor_spec",
+        "claim": "fees.rounding",
+        "axioms": [
+          "Quot.sound",
+          "propext"
+        ]
+      },
+      {
+        "name": "BNBench.dial_preserves_fee",
+        "claim": "fees.dial",
+        "axioms": []
+      },
+      {
+        "name": "BNBench.dial_preserves_creator_part",
+        "claim": "fees.dial",
+        "axioms": [
+          "propext"
+        ]
+      },
+      {
+        "name": "BNBench.referral_from_protocol",
+        "claim": "fees.referral",
+        "axioms": [
+          "Quot.sound",
+          "propext"
+        ]
+      },
+      {
+        "name": "BNBench.referral_preserves_trader_and_creator",
+        "claim": "fees.referral",
+        "axioms": []
+      },
+      {
+        "name": "BNBench.sitter_keeps_protocol_floor",
+        "claim": "fees.sitter-protocol-floor",
+        "axioms": [
+          "Quot.sound",
+          "propext"
+        ]
+      },
+      {
+        "name": "BNBench.sitter_keeps_protocol_floor_settle",
+        "claim": "fees.sitter-protocol-floor",
+        "axioms": [
+          "Quot.sound",
+          "propext"
+        ]
+      },
+      {
+        "name": "BNBench.sitter_protocol_within_one",
+        "claim": "fees.sitter-protocol-floor",
+        "axioms": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ]
+      },
+      {
+        "name": "BNBench.v1_is_v2_special_case",
+        "claim": "fees.set1-is-special-case",
+        "axioms": [
+          "propext"
+        ]
+      },
+      {
+        "name": "BNBench.sniper_bounded",
+        "claim": "sniper.bounded-decaying",
+        "axioms": [
+          "propext"
+        ]
+      },
+      {
+        "name": "BNBench.sniper_le_fee",
+        "claim": "sniper.bounded-decaying",
+        "axioms": [
+          "propext"
+        ]
+      },
+      {
+        "name": "BNBench.sniper_antitone",
+        "claim": "sniper.bounded-decaying",
+        "axioms": [
+          "propext"
+        ]
+      },
+      {
+        "name": "BNBench.sniper_zero_at_expiry",
+        "claim": "sniper.bounded-decaying",
+        "axioms": []
+      },
+      {
+        "name": "BNBench.sniper_disabled",
+        "claim": "sniper.bounded-decaying",
+        "axioms": [
+          "propext"
+        ]
+      },
+      {
+        "name": "BNBench.sniper_exempt",
+        "claim": "sniper.bounded-decaying",
+        "axioms": [
+          "propext"
+        ]
+      },
+      {
+        "name": "BNBench.sniper_sell_zero",
+        "claim": "sniper.bounded-decaying",
+        "axioms": [
+          "propext"
+        ]
+      },
+      {
+        "name": "BNBench.sniper_starts_full",
+        "claim": "sniper.bounded-decaying",
+        "axioms": [
+          "propext"
+        ]
+      },
+      {
+        "name": "BNBench.sniper_last_second",
+        "claim": "sniper.bounded-decaying",
+        "axioms": [
+          "Quot.sound",
+          "propext"
+        ]
+      },
+      {
+        "name": "BNBench.total_lt_bps",
+        "claim": "rates.total-below-100",
+        "axioms": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ]
+      },
+      {
+        "name": "BNBench.total_pos",
+        "claim": "rates.total-below-100",
+        "axioms": [
+          "Quot.sound",
+          "propext"
+        ]
+      },
+      {
+        "name": "BNBench.totalBps_ge",
+        "claim": "rates.total-below-100",
+        "axioms": [
+          "Quot.sound",
+          "propext"
+        ]
+      },
+      {
+        "name": "BNBench.waiver_le_creator",
+        "claim": "sitter.waiver",
+        "axioms": [
+          "propext"
+        ]
+      },
+      {
+        "name": "BNBench.waiver_le_max",
+        "claim": "sitter.waiver",
+        "axioms": [
+          "propext"
+        ]
+      },
+      {
+        "name": "BNBench.waiver_monotone",
+        "claim": "sitter.waiver",
+        "axioms": [
+          "propext"
+        ]
+      },
+      {
+        "name": "BNBench.waiver_full_at_30d",
+        "claim": "sitter.waiver",
+        "axioms": [
+          "propext"
+        ]
+      },
+      {
+        "name": "BNBench.waiver_zero_at_zero",
+        "claim": "sitter.waiver",
+        "axioms": [
+          "propext"
+        ]
+      },
+      {
+        "name": "BNBench.waiver_only_on_eligible_sell",
+        "claim": "sitter.waiver",
+        "axioms": []
+      },
+      {
+        "name": "BNBench.rune_roundtrip",
+        "claim": "units.exact-conversion",
+        "axioms": [
+          "propext"
+        ]
+      },
+      {
+        "name": "BNBench.token_roundtrip",
+        "claim": "units.exact-conversion",
+        "axioms": [
+          "propext"
+        ]
+      },
+      {
+        "name": "BNBench.token_roundtrip_iff",
+        "claim": "units.exact-conversion",
+        "axioms": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ]
+      },
+      {
+        "name": "BNBench.valid_amount_exact",
+        "claim": "units.exact-conversion",
+        "axioms": [
+          "propext"
+        ]
+      },
+      {
+        "name": "BNBench.toTokenUnits_injective",
+        "claim": "units.exact-conversion",
+        "axioms": []
+      },
+      {
+        "name": "BNBench.unitScale_18_6",
+        "claim": "units.exact-conversion",
+        "axioms": []
+      },
+      {
+        "name": "BNBench.unitScale_pos",
+        "claim": "units.exact-conversion",
+        "axioms": []
+      },
+      {
+        "name": "BNBench.one_unit_short_uncovered",
+        "claim": "units.coverage",
+        "axioms": [
+          "Quot.sound",
+          "propext"
+        ]
+      },
+      {
+        "name": "BNBench.covered_iff",
+        "claim": "units.coverage",
+        "axioms": []
+      },
+      {
+        "name": "BNBench.covered_in_rune_units",
+        "claim": "units.coverage",
+        "axioms": [
+          "propext"
+        ]
+      },
+      {
+        "name": "BNBench.shortfall_excess",
+        "claim": "units.coverage",
+        "axioms": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ]
+      },
+      {
+        "name": "BNBench.backing_identity",
+        "claim": "units.coverage",
+        "axioms": [
+          "Quot.sound",
+          "propext"
+        ]
+      },
+      {
+        "name": "BNBench.no_overflow_settle",
+        "claim": "widths.no-overflow",
+        "axioms": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ]
+      },
+      {
+        "name": "BNBench.no_overflow_fee",
+        "claim": "widths.no-overflow",
+        "axioms": [
+          "Quot.sound",
+          "propext"
+        ]
+      },
+      {
+        "name": "BNBench.fee_fits_int128",
+        "claim": "widths.no-overflow",
+        "axioms": [
+          "Quot.sound",
+          "propext"
+        ]
+      },
+      {
+        "name": "BNBench.no_overflow_protocol_product",
+        "claim": "widths.no-overflow",
+        "axioms": [
+          "Quot.sound",
+          "propext"
+        ]
+      },
+      {
+        "name": "BNBench.no_overflow_total_times_4",
+        "claim": "widths.no-overflow",
+        "axioms": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ]
+      },
+      {
+        "name": "BNBench.no_overflow_buyback_product",
+        "claim": "widths.no-overflow",
+        "axioms": [
+          "Quot.sound",
+          "propext"
+        ]
+      },
+      {
+        "name": "BNBench.no_overflow_referral_product",
+        "claim": "widths.no-overflow",
+        "axioms": [
+          "Quot.sound",
+          "propext"
+        ]
+      },
+      {
+        "name": "BNBench.no_overflow_sniper_product",
+        "claim": "widths.no-overflow",
+        "axioms": []
+      },
+      {
+        "name": "BNBench.no_overflow_waiver_product",
+        "claim": "widths.no-overflow",
+        "axioms": [
+          "Quot.sound",
+          "propext"
+        ]
+      },
+      {
+        "name": "BNBench.fee_le_amount",
+        "claim": "widths.no-overflow",
+        "axioms": [
+          "Quot.sound",
+          "propext"
+        ]
+      },
+      {
+        "name": "BNBench.fee_grossup_le",
+        "claim": "widths.no-overflow",
+        "axioms": [
+          "Quot.sound",
+          "propext"
+        ]
+      },
+      {
+        "name": "BNBench.premine_fits",
+        "claim": "widths.no-overflow",
+        "axioms": []
+      },
+      {
+        "name": "BNBench.conversion_fits",
+        "claim": "widths.no-overflow",
+        "axioms": [
+          "Quot.sound",
+          "propext"
+        ]
+      },
+      {
+        "name": "BNBench.example_fee",
+        "claim": "example.required",
+        "axioms": []
+      },
+      {
+        "name": "BNBench.example_allocation",
+        "claim": "example.required",
+        "axioms": []
+      },
+      {
+        "name": "BNBench.example_meets_spec",
+        "claim": "example.required",
+        "axioms": []
+      },
+      {
+        "name": "BNBench.altered_totals_agree",
+        "claim": "example.required",
+        "axioms": []
+      },
+      {
+        "name": "BNBench.altered_allocation_rejected",
+        "claim": "example.required",
+        "axioms": []
+      },
+      {
+        "name": "BNBench.altered_allocation_which_checks",
+        "claim": "example.required",
+        "axioms": []
+      },
+      {
+        "name": "BNBench.floor_spec",
+        "claim": "helper",
+        "axioms": [
+          "Quot.sound",
+          "propext"
+        ]
+      },
+      {
+        "name": "BNBench.floor_unique",
+        "claim": "helper",
+        "axioms": [
+          "Quot.sound",
+          "propext"
+        ]
+      },
+      {
+        "name": "BNBench.ceil_unique",
+        "claim": "helper",
+        "axioms": [
+          "Quot.sound",
+          "propext"
+        ]
+      },
+      {
+        "name": "BNBench.mulDivCeil_bounds",
+        "claim": "helper",
+        "axioms": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ]
+      },
+      {
+        "name": "BNBench.mulDivCeil_zero",
+        "claim": "helper",
+        "axioms": [
+          "propext"
+        ]
+      },
+      {
+        "name": "BNBench.protocolPart_eq",
+        "claim": "helper",
+        "axioms": []
+      },
+      {
+        "name": "BNBench.share_le",
+        "claim": "helper",
+        "axioms": [
+          "propext"
+        ]
+      },
+      {
+        "name": "BNBench.protocolPart_le_fee",
+        "claim": "helper",
+        "axioms": [
+          "Quot.sound",
+          "propext"
+        ]
+      },
+      {
+        "name": "BNBench.mul_lt_two_pow_256",
+        "claim": "helper",
+        "axioms": [
+          "Quot.sound",
+          "propext"
+        ]
+      }
+    ],
+    "allowedAxioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "vectors": {
+      "vectors/fees.forge.json": {
+        "sha256": "1570a6682b3bf41db93d52ad4a74446d35831fa78ae3792bea2810830505120e",
+        "cases": 596
+      },
+      "vectors/fees.json": {
+        "sha256": "bc84cf431dd549caa832a5affbdd6944ec3ed5851bb47e12ace725d0a264cb66",
+        "cases": 1903
+      },
+      "vectors/sitter.json": {
+        "sha256": "244204d60fb37c584fba2288f7ae56a66dc016542475dd6680bc4599d73cea20",
+        "cases": 188
+      },
+      "vectors/units.json": {
+        "sha256": "9f034d80f74d1ed6d8494f71f895a622a61bb6bd5e0ae68ed0986543f3c4d56c",
+        "cases": 37
+      }
+    },
+    "solidity": {
+      "contracts/src/BNBenchHook.sol": "0f3075433ee75deb0bbd031c825cf11a41c2b76fb5d2184214498df6f3691a72",
+      "contracts/src/v2/BNBenchHookV2.sol": "6869b077ece81ab16be69b857a80baa14234cb7b96d2b265f66fbc59514098a4",
+      "contracts/lib/openzeppelin-contracts/contracts/utils/math/Math.sol": "bdfdbe133991c0c78042957ff5cd97167926fcaf6d15664f3835a076cb066457",
+      "contracts/src/RuneBridge.sol": "d43f1aaa6a1e41b9589e7be229117ca4fee7f7af5536c7edb6b760416fbe6e13",
+      "contracts/src/lib/Constants.sol": "5e496afcb1cca25213626f7f2c59367620679a21dead671a6878693c84238308"
+    },
+    "notProved": [
+      "That the deployed Solidity, or its EVM bytecode, computes what the Lean model computes. This is tested, not proved: the model's vectors are run on the real contracts (contracts/test/caliper/CaliperVectors.t.sol for fees, CaliperBridgeUnits.t.sol for units on the bridge) and recorded swaps on the real contracts are compared with the model (contracts/test/caliper/CaliperObserved.t.sol, lake exe check).",
+      "The Uniswap v4 PoolManager: how much a pool trades for an amount, its price, its liquidity accounting and its ERC-6909 claims.",
+      "The behaviour of other tokens: the quote token, and anything a coin is paired with.",
+      "The coin's own seat-time bookkeeping (RuneTokenV2) and whether a listed router names the seller truthfully.",
+      "The fee vault's later payouts: claims, routes and creator handovers.",
+      "The value of anything in money.",
+      "Bitcoin custody, the attester's honesty, and any future behaviour of the bridge or its operators.",
+      "That the specification is the right one: it is our reading of the documented rules, stated in Fees.lean, Rates.lean and Units.lean for anyone to read."
+    ]
+  },
+  "checks": {
+    "build": "ok, no warnings",
+    "forbiddenConstructs": "none",
+    "axiomAudit": "every listed theorem exists and uses allowed axioms only",
+    "negativeTests": [
+      {
+        "file": "Negative/WrongClaim.lean",
+        "result": "rejected: decide proved the proposition false"
+      },
+      {
+        "file": "Negative/WrongSurcharge.lean",
+        "result": "rejected: decide proved the proposition false"
+      },
+      {
+        "file": "Negative/WrongBacking.lean",
+        "result": "rejected: decide proved the proposition false"
+      }
+    ],
+    "vectorsReproducible": true,
+    "modelAgreesWithVectors": true
+  },
+  "contractComparison": {
+    "forgeTests": [
+      {
+        "test": "test_alternateQuoteToken_feeAndCreditsInThatToken",
+        "result": "PASS"
+      },
+      {
+        "test": "test_antiSniper_timeline_set1",
+        "result": "PASS"
+      },
+      {
+        "test": "test_antiSniper_timeline_set2",
+        "result": "PASS"
+      },
+      {
+        "test": "test_feeDial_0_40_100_andZeroCreatorFee",
+        "result": "PASS"
+      },
+      {
+        "test": "test_multipleSwapsInOneTransaction_eachCountedOnce",
+        "result": "PASS"
+      },
+      {
+        "test": "test_partialFill_reverts_set1",
+        "result": "PASS"
+      },
+      {
+        "test": "test_partialFill_reverts_set2",
+        "result": "PASS"
+      },
+      {
+        "test": "test_referrer_absent_present_rateChange",
+        "result": "PASS"
+      },
+      {
+        "test": "test_registration_refusesRatesOutsideTheCaps_set1",
+        "result": "PASS"
+      },
+      {
+        "test": "test_registration_refusesRatesOutsideTheCaps_set2",
+        "result": "PASS"
+      },
+      {
+        "test": "test_requiredExample_onRealSet2",
+        "result": "PASS"
+      },
+      {
+        "test": "test_seatTime_0_15_30_31_days_receipt_untrustedRouter",
+        "result": "PASS"
+      },
+      {
+        "test": "test_smallAmounts_dust",
+        "result": "PASS"
+      },
+      {
+        "test": "test_conversions_onTheBridge",
+        "result": "PASS"
+      },
+      {
+        "test": "test_coverage_bridgeHoldsExactlyWhatTheModelRequires",
+        "result": "PASS"
+      },
+      {
+        "test": "test_scale_matchesModel",
+        "result": "PASS"
+      },
+      {
+        "test": "test_validAmounts_acceptedAndOthersRefused",
+        "result": "PASS"
+      },
+      {
+        "test": "test_observe_set1",
+        "result": "PASS"
+      },
+      {
+        "test": "test_observe_set2",
+        "result": "PASS"
+      },
+      {
+        "test": "test_observe_sitter",
+        "result": "PASS"
+      },
+      {
+        "test": "test_exactInBuy_vectors_set1",
+        "result": "PASS"
+      },
+      {
+        "test": "test_exactInBuy_vectors_set2",
+        "result": "PASS"
+      }
+    ],
+    "recorded": {
+      "observed-set1.json": {
+        "sha256": "1f5e78a4067bfa5b266c90c4fbdb10a9ae582ff18824acd79fb4dc0c845a9cda",
+        "cases": 238
+      },
+      "observed-set2.json": {
+        "sha256": "bd66f2a4fd4922b322dd8d4082a9cb25fe6296e169c4bbfd8d4d66a16299e0a9",
+        "cases": 320
+      },
+      "observed-sitter-fees.json": {
+        "sha256": "fc88567dfe18ba38ffc269bcc89dcc99b5829a0a81fcda951b65065c7e13ba7f",
+        "cases": 91
+      },
+      "observed-sitter.json": {
+        "sha256": "f7a39337dcb95fe8e352bd8599199b2db8b2645c8482a48d17e25dfedb85b457",
+        "cases": 98
+      }
+    },
+    "casesDifferingFromModel": 0
+  },
+  "build": {
+    "date": "2026-12-30T11:37:16Z",
+    "gitRevision": null,
+    "gitDirty": null,
+    "gitDirtyNote": "true when the proofs, the differential tests or a cited contract differ from gitRevision",
+    "ciRun": null,
+    "ciRepository": null
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "chainId": 56,
+  "bridge": "0x903cadD012Bb5E90b4eC159658588246a9cBf52c",
+  "btcb": "0x7130d2A12B9BCbFAe4f2634d864A1Ee1Ce3Ead9c",
+  "poolManager": "0x28e2Ea090877bF75740558f6BFB36A5ffeE9e9dF",
+  "launchpad": "0x7D1757654BeF45876aB2005Db83DBA5247a1731C",
+  "hook": "0x77ef56e15779FAd2E25150251EB38368cd5328cC",
+  "feeVault": "0xa62EA8baE6aa56d333BfD6ea55F9e6fEDcAA4799",
+  "router": "0xF6e1c14Dc5D6194975D4d403A4b321E4663a198C",
+  "startBlock": 139160358,
+  "v2": {
+    "launchpad": "0x2B4Fc9163fef6213eE4d935f9a4633cf09F6A90B",
+    "hook": "0x57227B23eba51C3E328071fbF6c2EbC951E96acc",
+    "feeVault": "0x76DE9b2d68f4d24315F6913daABDAf2af05DCaec",
+    "router": "0x6cFd6a90135Cf7575e5C9532B0d307fd0682AFF2",
+    "startBlock": 139458946
+  }
+}

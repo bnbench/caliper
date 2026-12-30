@@ -1,0 +1,14 @@
+name = "Caliper"
+version = "1.0.0"
+defaultTargets = ["Caliper", "vectors", "check"]
+
+[[lean_lib]]
+name = "Caliper"
+
+[[lean_exe]]
+name = "vectors"
+root = "Vectors"
+
+[[lean_exe]]
+name = "check"
+root = "Check"

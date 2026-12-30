@@ -1,0 +1,623 @@
+{
+  "schema": "caliper-claims/1",
+  "note": "One entry per claim that the Lean project in this folder proves. 'theorems' are checked by Lean's kernel; the build fails if any is missing, unfinished or leans on an undisclosed axiom (scripts/check.sh). The model's fit to the deployed Solidity is tested, not proved: see notProved.",
+  "model": {
+    "leanFile": "Caliper/Model.lean",
+    "description": "Executable definitions over unbounded natural numbers, one per piece of Solidity, each naming the file and function it mirrors."
+  },
+  "claims": [
+    {
+      "id": "fees.conservation",
+      "statement": "The parts of a trading fee credited to the creator, the buyback, BNBench and the referrer add up to the fee exactly; nothing is created or lost, and none of the subtractions that split the fee can fail.",
+      "theorems": [
+        "BNBench.alloc_conserves",
+        "BNBench.alloc_conserves_v1",
+        "BNBench.alloc_no_underflow"
+      ],
+      "leanFile": "Caliper/Fees.lean",
+      "solidity": [
+        {
+          "file": "contracts/src/BNBenchHook.sol",
+          "contractSets": [
+            1
+          ],
+          "function": "_collect, _protocolPart"
+        },
+        {
+          "file": "contracts/src/v2/BNBenchHookV2.sol",
+          "contractSets": [
+            2
+          ],
+          "function": "_collect"
+        }
+      ],
+      "vectors": {
+        "file": "vectors/fees.json",
+        "idPrefixes": [
+          "example",
+          "amount",
+          "dial",
+          "dust",
+          "random"
+        ]
+      },
+      "assumptions": [
+        "The swap's total rate includes the protocol's 25 bps and the surcharge (25 + surcharge <= total), which is how both hooks compute it.",
+        "The fee dial (buyback share) is at most 10000 bps and the referral share is at most 10000 bps (the hook caps it at 5000).",
+        "The statement is about the Lean model of the rule. That the deployed Solidity computes the same numbers is tested (vectors and recorded swaps on the real contracts), not proved."
+      ],
+      "excludes": [
+        "Whether the buyback budget is fully spent by the hook's own swap (an unspent rest stays a fee claim).",
+        "Later claims and payouts from the fee vault."
+      ]
+    },
+    {
+      "id": "fees.recipient-shares",
+      "statement": "Each recipient gets exactly its specified share: BNBench 25 bps of the fee base plus a quarter of any surcharge, rounded down; the buyback its dial share of the rest, rounded down; the creator everything left; the referrer its share of BNBench's part, rounded down. No other split meets the specification, so a split that is off by one unit anywhere fails it even when the total agrees.",
+      "theorems": [
+        "BNBench.alloc_meets_spec",
+        "BNBench.alloc_meets_spec_v1",
+        "BNBench.spec_unique",
+        "BNBench.alloc_protocol_spec",
+        "BNBench.alloc_buyback_spec",
+        "BNBench.alloc_creator_spec",
+        "BNBench.alloc_referral_spec"
+      ],
+      "leanFile": "Caliper/Fees.lean",
+      "solidity": [
+        {
+          "file": "contracts/src/BNBenchHook.sol",
+          "contractSets": [
+            1
+          ],
+          "function": "_collect, _protocolPart"
+        },
+        {
+          "file": "contracts/src/v2/BNBenchHookV2.sol",
+          "contractSets": [
+            2
+          ],
+          "function": "_collect"
+        }
+      ],
+      "vectors": {
+        "file": "vectors/fees.json",
+        "idPrefixes": [
+          "example",
+          "amount",
+          "dial",
+          "referral",
+          "dust",
+          "random"
+        ]
+      },
+      "assumptions": [
+        "The swap's total rate includes the protocol's 25 bps and the surcharge (25 + surcharge <= total), which is how both hooks compute it.",
+        "The fee dial (buyback share) is at most 10000 bps and the referral share is at most 10000 bps (the hook caps it at 5000).",
+        "The specification itself (RecipientSpecV2, RecipientSpecV1 in Fees.lean) is our reading of the documented fee rules; it is written with plain numbers and does not use the model's functions.",
+        "The statement is about the Lean model of the rule. That the deployed Solidity computes the same numbers is tested (vectors and recorded swaps on the real contracts), not proved."
+      ],
+      "excludes": [
+        "Which wallet the creator's credit is later paid to (the creator can hand over or route it in the fee vault)."
+      ]
+    },
+    {
+      "id": "fees.rounding",
+      "statement": "The fee is the smallest whole number of units that covers the rate: on a buy naming what it pays and a sell naming the coins it sells, the smallest fee with fee x 10000 >= base x rate; on the two grossed-up kinds of swap, the smallest fee with fee x (10000 - rate) >= base x rate, so that base plus fee carries the full rate.",
+      "theorems": [
+        "BNBench.fee_ceil_spec",
+        "BNBench.fee_grossup_covers",
+        "BNBench.mulDivCeil_spec",
+        "BNBench.mulDivFloor_spec"
+      ],
+      "leanFile": "Caliper/Fees.lean",
+      "solidity": [
+        {
+          "file": "contracts/src/BNBenchHook.sol",
+          "contractSets": [
+            1
+          ],
+          "function": "beforeSwap, _afterFee"
+        },
+        {
+          "file": "contracts/src/v2/BNBenchHookV2.sol",
+          "contractSets": [
+            2
+          ],
+          "function": "beforeSwap, _afterFee"
+        },
+        {
+          "file": "contracts/lib/openzeppelin-contracts/contracts/utils/math/Math.sol",
+          "function": "mulDiv(uint256,uint256,uint256,Rounding)",
+          "contractSets": [
+            1,
+            2
+          ]
+        }
+      ],
+      "vectors": {
+        "file": "vectors/fees.json",
+        "idPrefixes": [
+          "amount",
+          "dust",
+          "random"
+        ]
+      },
+      "assumptions": [
+        "The total rate is below 10000 bps (proved from the caps in rates.total-below-100).",
+        "The model takes OpenZeppelin's Math.mulDiv with rounding up to be floor(a*b/d) plus one when a*b is not a multiple of d, as its source states.",
+        "The statement is about the Lean model of the rule. That the deployed Solidity computes the same numbers is tested (vectors and recorded swaps on the real contracts), not proved."
+      ],
+      "excludes": [
+        "How much the pool itself trades for a given amount (Uniswap v4's swap math)."
+      ]
+    },
+    {
+      "id": "fees.dial",
+      "statement": "Turning the fee dial changes only how the creator's part is divided between the creator and the buyback. It changes neither the rates, nor the fee the trader pays, nor BNBench's part, nor the referrer's credit, and the creator's credit plus the buyback budget stays the same.",
+      "theorems": [
+        "BNBench.dial_preserves_fee",
+        "BNBench.dial_preserves_creator_part"
+      ],
+      "leanFile": "Caliper/Fees.lean",
+      "solidity": [
+        {
+          "file": "contracts/src/v2/BNBenchHookV2.sol",
+          "contractSets": [
+            2
+          ],
+          "function": "_collect, _rates"
+        }
+      ],
+      "vectors": {
+        "file": "vectors/fees.json",
+        "idPrefixes": [
+          "dial"
+        ]
+      },
+      "assumptions": [
+        "Both dial settings compared are at most 10000 bps.",
+        "The statement is about the Lean model of the rule. That the deployed Solidity computes the same numbers is tested (vectors and recorded swaps on the real contracts), not proved."
+      ],
+      "excludes": [
+        "The dial is fixed when a pool is created; the claim compares two possible settings, it does not say a setting can be changed.",
+        "The price effect of the buyback's own swap."
+      ]
+    },
+    {
+      "id": "fees.referral",
+      "statement": "A referrer is paid out of BNBench's part only. Whatever the referral share, and whether or not a swap names a referrer, the fee, the rates, the creator's credit and the buyback budget are the same, and BNBench's credit plus the referrer's credit equals BNBench's part.",
+      "theorems": [
+        "BNBench.referral_from_protocol",
+        "BNBench.referral_preserves_trader_and_creator"
+      ],
+      "leanFile": "Caliper/Fees.lean",
+      "solidity": [
+        {
+          "file": "contracts/src/v2/BNBenchHookV2.sol",
+          "contractSets": [
+            2
+          ],
+          "function": "_collect, _referrer"
+        }
+      ],
+      "vectors": {
+        "file": "vectors/fees.json",
+        "idPrefixes": [
+          "referral",
+          "random"
+        ]
+      },
+      "assumptions": [
+        "The referral share is at most 10000 bps (the hook caps it at 5000).",
+        "The statement is about the Lean model of the rule. That the deployed Solidity computes the same numbers is tested (vectors and recorded swaps on the real contracts), not proved."
+      ],
+      "excludes": [
+        "Which referral share was in force at the time of a given swap: that is read from the chain, not proved."
+      ]
+    },
+    {
+      "id": "fees.sitter-protocol-floor",
+      "statement": "The sitter discount comes out of the creator's rate only. On a sell naming the coins sold, whatever part of the creator's rate is waived, BNBench's part of the fee is at least 25 bps of what the pool pays, rounded down, and at most one unit more.",
+      "theorems": [
+        "BNBench.sitter_keeps_protocol_floor",
+        "BNBench.sitter_keeps_protocol_floor_settle",
+        "BNBench.sitter_protocol_within_one"
+      ],
+      "leanFile": "Caliper/Fees.lean",
+      "solidity": [
+        {
+          "file": "contracts/src/v2/BNBenchHookV2.sol",
+          "contractSets": [
+            2
+          ],
+          "function": "_rates, _afterFee, _collect"
+        }
+      ],
+      "vectors": {
+        "file": "vectors/fees.json",
+        "idPrefixes": [
+          "waiver"
+        ]
+      },
+      "assumptions": [
+        "None on the inputs: it holds for every fee base, creator rate and waiver.",
+        "The statement is about the Lean model of the rule. That the deployed Solidity computes the same numbers is tested (vectors and recorded swaps on the real contracts), not proved."
+      ],
+      "excludes": [
+        "Whether a given seller was entitled to the discount (seat time and wallet balance are read from the coin at the time of the sale)."
+      ]
+    },
+    {
+      "id": "fees.set1-is-special-case",
+      "statement": "The first contract set splits a fee exactly as the second set does with the fee dial at 0% (a creator pool) or 100% (a buyback pool) and no referrer.",
+      "theorems": [
+        "BNBench.v1_is_v2_special_case"
+      ],
+      "leanFile": "Caliper/Fees.lean",
+      "solidity": [
+        {
+          "file": "contracts/src/BNBenchHook.sol",
+          "contractSets": [
+            1
+          ],
+          "function": "_collect, _protocolPart"
+        },
+        {
+          "file": "contracts/src/v2/BNBenchHookV2.sol",
+          "contractSets": [
+            2
+          ],
+          "function": "_collect"
+        }
+      ],
+      "vectors": {
+        "file": "vectors/fees.json",
+        "idPrefixes": [
+          "amount",
+          "dial",
+          "dust"
+        ]
+      },
+      "assumptions": [
+        "The statement is about the Lean model of the rule. That the deployed Solidity computes the same numbers is tested (vectors and recorded swaps on the real contracts), not proved."
+      ],
+      "excludes": []
+    },
+    {
+      "id": "sniper.bounded-decaying",
+      "statement": "The anti-sniper surcharge on buys starts at the pool's starting rate, never exceeds it (at most 5000 bps), never rises as time passes, and is zero from the moment it expires. It is zero when the pool has it off, for the launch's own first buy, and on every sell.",
+      "theorems": [
+        "BNBench.sniper_bounded",
+        "BNBench.sniper_le_fee",
+        "BNBench.sniper_antitone",
+        "BNBench.sniper_zero_at_expiry",
+        "BNBench.sniper_disabled",
+        "BNBench.sniper_exempt",
+        "BNBench.sniper_sell_zero",
+        "BNBench.sniper_starts_full",
+        "BNBench.sniper_last_second"
+      ],
+      "leanFile": "Caliper/Rates.lean",
+      "solidity": [
+        {
+          "file": "contracts/src/BNBenchHook.sol",
+          "contractSets": [
+            1
+          ],
+          "function": "_feeBps"
+        },
+        {
+          "file": "contracts/src/v2/BNBenchHookV2.sol",
+          "contractSets": [
+            2
+          ],
+          "function": "_rates"
+        }
+      ],
+      "vectors": {
+        "file": "vectors/fees.json",
+        "idPrefixes": [
+          "sniper",
+          "random"
+        ]
+      },
+      "assumptions": [
+        "The starting rate is at most 5000 bps for the 5000 bps bound; the other statements hold for any setting.",
+        "Time is the seconds since the pool was registered, as the hook computes it from the block time.",
+        "The statement is about the Lean model of the rule. That the deployed Solidity computes the same numbers is tested (vectors and recorded swaps on the real contracts), not proved."
+      ],
+      "excludes": [
+        "Who can be the exempt sender: the hook compares the swap's sender with the pool's launchpad; that is read from the chain."
+      ]
+    },
+    {
+      "id": "rates.total-below-100",
+      "statement": "The total fee rate of a swap is never zero and never more than 5225 bps, so the grossed-up fee never divides by zero and no rate subtraction can fail.",
+      "theorems": [
+        "BNBench.total_lt_bps",
+        "BNBench.total_pos",
+        "BNBench.totalBps_ge"
+      ],
+      "leanFile": "Caliper/Rates.lean",
+      "solidity": [
+        {
+          "file": "contracts/src/BNBenchHook.sol",
+          "contractSets": [
+            1
+          ],
+          "function": "_feeBps"
+        },
+        {
+          "file": "contracts/src/v2/BNBenchHookV2.sol",
+          "contractSets": [
+            2
+          ],
+          "function": "_rates"
+        }
+      ],
+      "vectors": {
+        "file": "vectors/fees.json",
+        "idPrefixes": [
+          "sniper",
+          "random"
+        ]
+      },
+      "assumptions": [
+        "The pool's rates are within the caps the hook enforces when a pool is registered: creator fee at most 200 bps, anti-sniper starting rate at most 5000 bps over at most 3600 seconds.",
+        "The statement is about the Lean model of the rule. That the deployed Solidity computes the same numbers is tested (vectors and recorded swaps on the real contracts), not proved."
+      ],
+      "excludes": []
+    },
+    {
+      "id": "sitter.waiver",
+      "statement": "The part of the creator's rate waived for a long holder grows with seat time, never exceeds the creator's rate or the pool's largest discount, is zero with no seat time, and from 30 days on is exactly the pool's largest discount. Only a sell naming the coins sold, by an eligible seller, gets it.",
+      "theorems": [
+        "BNBench.waiver_le_creator",
+        "BNBench.waiver_le_max",
+        "BNBench.waiver_monotone",
+        "BNBench.waiver_full_at_30d",
+        "BNBench.waiver_zero_at_zero",
+        "BNBench.waiver_only_on_eligible_sell"
+      ],
+      "leanFile": "Caliper/Rates.lean",
+      "solidity": [
+        {
+          "file": "contracts/src/v2/BNBenchHookV2.sol",
+          "contractSets": [
+            2
+          ],
+          "function": "_sitterWaiver, _rates, _seller"
+        }
+      ],
+      "vectors": {
+        "file": "vectors/sitter.json",
+        "idPrefixes": [
+          "sitter"
+        ]
+      },
+      "assumptions": [
+        "The pool's discount share is at most 10000 bps (enforced at registration) for the bound by the creator's rate.",
+        "Eligibility is an input of the model: the swap came through a router the owner listed, names the seller, the coin reports a seat for the seller that started in the past, and the seller's wallet holds at least the coins sold.",
+        "The statement is about the Lean model of the rule. That the deployed Solidity computes the same numbers is tested (vectors and recorded swaps on the real contracts), not proved."
+      ],
+      "excludes": [
+        "How the coin keeps seat time (RuneTokenV2) is not modelled.",
+        "Whether a listed router names the seller truthfully."
+      ]
+    },
+    {
+      "id": "units.exact-conversion",
+      "statement": "Converting a Rune amount to token units and back gives the same amount. A token amount converts back exactly when it is a whole number of Rune units, and only then; the bridge accepts only such amounts. For BNBench coins one raw Rune unit is 1,000,000,000,000 raw token units.",
+      "theorems": [
+        "BNBench.rune_roundtrip",
+        "BNBench.token_roundtrip",
+        "BNBench.token_roundtrip_iff",
+        "BNBench.valid_amount_exact",
+        "BNBench.toTokenUnits_injective",
+        "BNBench.unitScale_18_6",
+        "BNBench.unitScale_pos"
+      ],
+      "leanFile": "Caliper/Units.lean",
+      "solidity": [
+        {
+          "file": "contracts/src/RuneBridge.sol",
+          "function": "registerCoin, bridgeToRune, release, runesOutstanding",
+          "contractSets": [
+            1,
+            2
+          ]
+        },
+        {
+          "file": "contracts/src/lib/Constants.sol",
+          "function": "UNIT_SCALE, RUNE_DIVISIBILITY",
+          "contractSets": [
+            1,
+            2
+          ]
+        }
+      ],
+      "vectors": {
+        "file": "vectors/units.json",
+        "idPrefixes": [
+          "conv",
+          "amount"
+        ]
+      },
+      "assumptions": [
+        "The scale is 10^(token decimals - Rune divisibility), a positive whole number.",
+        "The statement is about the Lean model of the rule. That the deployed Solidity computes the same numbers is tested (vectors and recorded swaps on the real contracts), not proved."
+      ],
+      "excludes": [
+        "Whether the Rune's divisibility on Bitcoin is in fact 6, and the token's decimals 18: both are read from the chains."
+      ]
+    },
+    {
+      "id": "units.coverage",
+      "statement": "A bridge balance covers the Runes outside custody exactly when it is at least their amount in token units. One raw unit less than a positive required amount is not covered. Shortfall and excess are never both above zero.",
+      "theorems": [
+        "BNBench.one_unit_short_uncovered",
+        "BNBench.covered_iff",
+        "BNBench.covered_in_rune_units",
+        "BNBench.shortfall_excess",
+        "BNBench.backing_identity"
+      ],
+      "leanFile": "Caliper/Units.lean",
+      "solidity": [
+        {
+          "file": "contracts/src/RuneBridge.sol",
+          "function": "runesOutstanding, release (ExceedsBacking)",
+          "contractSets": [
+            1,
+            2
+          ]
+        }
+      ],
+      "vectors": {
+        "file": "vectors/units.json",
+        "idPrefixes": [
+          "cover"
+        ]
+      },
+      "assumptions": [
+        "The inputs (Runes issued, Runes in custody, the bridge's token balance) are given. The proof says what follows from them, not that they are right.",
+        "The statement is about the Lean model of the rule. That the deployed Solidity computes the same numbers is tested (vectors and recorded swaps on the real contracts), not proved."
+      ],
+      "excludes": [
+        "Bitcoin custody, the attester's honesty, requests in flight and future behaviour: reconciliation of observed balances, not proof."
+      ]
+    },
+    {
+      "id": "widths.no-overflow",
+      "statement": "On the documented input domain no number in the fee rules reaches 2^256, the fee fits the 128-bit signed number the hook hands to the pool, and the whole coin supply converts without overflow. So on that domain the contracts cannot fail on overflow and compute the same whole numbers as the unbounded model.",
+      "theorems": [
+        "BNBench.no_overflow_settle",
+        "BNBench.no_overflow_fee",
+        "BNBench.fee_fits_int128",
+        "BNBench.no_overflow_protocol_product",
+        "BNBench.no_overflow_total_times_4",
+        "BNBench.no_overflow_buyback_product",
+        "BNBench.no_overflow_referral_product",
+        "BNBench.no_overflow_sniper_product",
+        "BNBench.no_overflow_waiver_product",
+        "BNBench.fee_le_amount",
+        "BNBench.fee_grossup_le",
+        "BNBench.premine_fits",
+        "BNBench.conversion_fits"
+      ],
+      "leanFile": "Caliper/Widths.lean",
+      "solidity": [
+        {
+          "file": "contracts/src/BNBenchHook.sol",
+          "contractSets": [
+            1
+          ],
+          "function": "beforeSwap, _afterFee, _feeBps, _protocolPart, _collect"
+        },
+        {
+          "file": "contracts/src/v2/BNBenchHookV2.sol",
+          "contractSets": [
+            2
+          ],
+          "function": "beforeSwap, _afterFee, _rates, _sitterWaiver, _collect"
+        }
+      ],
+      "vectors": {
+        "file": "vectors/fees.json",
+        "idPrefixes": [
+          "amount",
+          "random"
+        ]
+      },
+      "assumptions": [
+        "The pool's rates are within the caps the hook enforces when a pool is registered: creator fee at most 200 bps, anti-sniper starting rate at most 5000 bps over at most 3600 seconds.",
+        "The fee base is below 2^127 raw units (the PoolManager's balance changes are 128-bit signed numbers).",
+        "For the fee to keep its value in the hook's unchecked 128-bit cast on the two grossed-up kinds of swap, the fee base is below 2^126 (about 8.5 x 10^19 whole 18-decimal tokens).",
+        "The referral share is at most 5000 bps and the buyback and discount shares at most 10000 bps (enforced by the hook).",
+        "The statement is about the Lean model of the rule. That the deployed Solidity computes the same numbers is tested (vectors and recorded swaps on the real contracts), not proved."
+      ],
+      "excludes": [
+        "Arithmetic inside the Uniswap v4 PoolManager and inside the quote token."
+      ]
+    },
+    {
+      "id": "example.required",
+      "statement": "Worked example: a fee base of 1,000,000 units at a 100 bps creator fee, 25 bps protocol fee, 40% fee dial and 30% referral share is charged 12,500: creator 6,000, buyback 4,000, BNBench 1,750, referrer 750. Moving one unit between the creator and the buyback, either way, keeps the total and fails the recipient check.",
+      "theorems": [
+        "BNBench.example_fee",
+        "BNBench.example_allocation",
+        "BNBench.example_meets_spec",
+        "BNBench.altered_totals_agree",
+        "BNBench.altered_allocation_rejected",
+        "BNBench.altered_allocation_which_checks"
+      ],
+      "leanFile": "Caliper/Example.lean",
+      "solidity": [
+        {
+          "file": "contracts/src/v2/BNBenchHookV2.sol",
+          "contractSets": [
+            2
+          ],
+          "function": "beforeSwap, _collect"
+        }
+      ],
+      "vectors": {
+        "file": "vectors/fees.json",
+        "idPrefixes": [
+          "example"
+        ]
+      },
+      "assumptions": [
+        "These are test inputs, not defaults of any pool.",
+        "The statement is about the Lean model of the rule. That the deployed Solidity computes the same numbers is tested (vectors and recorded swaps on the real contracts), not proved."
+      ],
+      "excludes": []
+    }
+  ],
+  "helpers": {
+    "note": "Lemmas the claims rest on. Audited like the claims' theorems.",
+    "theorems": [
+      "BNBench.floor_spec",
+      "BNBench.floor_unique",
+      "BNBench.ceil_unique",
+      "BNBench.mulDivCeil_bounds",
+      "BNBench.mulDivCeil_zero",
+      "BNBench.protocolPart_eq",
+      "BNBench.share_le",
+      "BNBench.protocolPart_le_fee",
+      "BNBench.mul_lt_two_pow_256"
+    ]
+  },
+  "negativeTests": [
+    {
+      "file": "Negative/WrongClaim.lean",
+      "claim": "The altered split of the worked example meets the recipient specification.",
+      "mustFailWith": "proved that the proposition"
+    },
+    {
+      "file": "Negative/WrongSurcharge.lean",
+      "claim": "A surcharge that ran for its whole 300 seconds still charges at second 300.",
+      "mustFailWith": "proved that the proposition"
+    },
+    {
+      "file": "Negative/WrongBacking.lean",
+      "claim": "A bridge holding one raw unit less than the required backing covers it.",
+      "mustFailWith": "proved that the proposition"
+    }
+  ],
+  "notProved": [
+    "That the deployed Solidity, or its EVM bytecode, computes what the Lean model computes. This is tested, not proved: the model's vectors are run on the real contracts (contracts/test/caliper/CaliperVectors.t.sol for fees, CaliperBridgeUnits.t.sol for units on the bridge) and recorded swaps on the real contracts are compared with the model (contracts/test/caliper/CaliperObserved.t.sol, lake exe check).",
+    "The Uniswap v4 PoolManager: how much a pool trades for an amount, its price, its liquidity accounting and its ERC-6909 claims.",
+    "The behaviour of other tokens: the quote token, and anything a coin is paired with.",
+    "The coin's own seat-time bookkeeping (RuneTokenV2) and whether a listed router names the seller truthfully.",
+    "The fee vault's later payouts: claims, routes and creator handovers.",
+    "The value of anything in money.",
+    "Bitcoin custody, the attester's honesty, and any future behaviour of the bridge or its operators.",
+    "That the specification is the right one: it is our reading of the documented rules, stated in Fees.lean, Rates.lean and Units.lean for anyone to read."
+  ],
+  "allowedAxioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}

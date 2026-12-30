@@ -1,0 +1,13 @@
+node_modules/
+dist/
+*.tsbuildinfo
+contracts/out/
+contracts/out-v4/
+contracts/cache/
+contracts/cache-v4/
+contracts/broadcast/
+contracts/test/caliper/out/
+proofs/.lake/
+proofs/build/
+.env
+.env.*
