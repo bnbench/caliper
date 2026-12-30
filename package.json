@@ -13,7 +13,7 @@
     "test": "pnpm -r run test",
     "test:contracts": "cd contracts && FOUNDRY_PROFILE=v4 forge build && forge test",
     "proofs": "proofs/scripts/check.sh --with-forge",
-    "check:generated": "cd contracts && forge build && cd .. && node packages/caliper/scripts/build-abis.mjs --check && node packages/caliper/scripts/build-references.mjs --check"
+    "check:generated": "cd contracts && forge build && cd .. && node packages/caliper/scripts/build-abis.mjs --check && node packages/caliper/scripts/build-references.mjs --check && node packages/caliper/scripts/build-probe.mjs --check"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",

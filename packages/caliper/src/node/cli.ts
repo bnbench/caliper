@@ -14,6 +14,12 @@
  *                                                         from your node and compare them with the capture
  *   caliper recheck-trade <txHash> --rpc <url> --deployments <file> [--log N]
  *                                                         build a trade receipt from your node alone
+ *   caliper check <token> --rpc <url> [--out report.json] [--capture capture.json]
+ *                                                         the general check, for any token on BNB Smart
+ *                                                         Chain: owner, proxy, functions named in the
+ *                                                         code, one simulated buy, transfer and sell,
+ *                                                         and where the pool's liquidity token sits
+ *   caliper general <general-capture.json>         rebuild a general check from its capture, offline
  *
  * `compare` proves only that a report follows from its inputs. Whether the inputs are true is what
  * `recheck` asks your own node. Numbers that came from BNBench's index (the Bitcoin side) are listed by
@@ -29,6 +35,8 @@ import { buildTradeReceipt, listTrades } from "../trade.js";
 import { loadEvidence } from "./evidence.js";
 import { chainPoolLookup, networkOf, setsFromDeployment } from "./pools.js";
 import { captureTrade, toRawReceipt, toRawTx } from "./trade.js";
+import { buildGeneral, type GeneralCapture, type GeneralReport } from "../general.js";
+import { captureGeneral } from "./general.js";
 
 const out = (s: string) => process.stdout.write(s + "\n");
 const err = (s: string) => process.stderr.write(s + "\n");
@@ -104,6 +112,23 @@ async function recheck(capture: Record<string, unknown>, client: PublicClient): 
   return bad ? 1 : 0;
 }
 
+const MARK: Record<string, string> = { yes: "yes    ", no: "no     ", partly: "partly ", unknown: "unknown", not_applicable: "-      " };
+
+/** A general check as lines of text: the question, the answer, and what was read. */
+export function printGeneral(r: GeneralReport): void {
+  out(`${r.basics.name ?? "(no name)"} (${r.basics.symbol ?? "?"})  ${r.token}`);
+  out(`${r.network.name}, block ${r.asOf.blockNumber}. Observations only: nothing here is a verdict, and there is no score.`);
+  let section = "";
+  for (const o of r.observations) {
+    if (o.section !== section) out(`\n${(section = o.section).toUpperCase()}`);
+    out(`  ${MARK[o.answer]}  ${o.question}${o.method === "simulated" ? "  [simulated]" : ""}`);
+    out(`           ${o.detail}`);
+  }
+  out("\nNOT CHECKED");
+  for (const n of r.notChecked) out(`  - ${n}`);
+  out(`\ndigest ${r.digest}`);
+}
+
 async function main(argv: string[]): Promise<number> {
   const [cmd, ...rest] = argv;
   const { pos, opt } = flags(rest);
@@ -155,6 +180,36 @@ async function main(argv: string[]): Promise<number> {
     case "recheck": {
       if (!pos[0] || !opt.rpc) break;
       return recheck(readJson(pos[0]), createPublicClient({ transport: http(opt.rpc) }));
+    }
+    case "check": {
+      if (!pos[0] || !opt.rpc) break;
+      if (!/^0x[0-9a-fA-F]{40}$/.test(pos[0])) {
+        err("That is not an address: 0x followed by 40 hex digits.");
+        return 2;
+      }
+      const client = createPublicClient({ transport: http(opt.rpc) });
+      const cap = await captureGeneral(client, { network: networkOf(await client.getChainId()), token: pos[0] });
+      if (opt.capture) writeFileSync(opt.capture, canonicalPretty(cap));
+      if (cap.code === null) {
+        out(`There is no contract at ${cap.token} on ${cap.network.name}.`);
+        return 1;
+      }
+      const r = buildGeneral(cap);
+      if (opt.out) writeFileSync(opt.out, canonicalPretty(r));
+      printGeneral(r);
+      return 0;
+    }
+    case "general": {
+      if (!pos[0]) break;
+      const cap = readJson(pos[0]);
+      if (cap.schema !== "caliper-general-capture/1") {
+        err(`not a general capture (schema ${String(cap.schema)})`);
+        return 2;
+      }
+      const r = buildGeneral(cap as unknown as GeneralCapture);
+      if (opt.out) writeFileSync(opt.out, canonicalPretty(r));
+      else printGeneral(r);
+      return 0;
     }
     case "recheck-trade": {
       if (!pos[0] || !opt.rpc || !opt.deployments) break;

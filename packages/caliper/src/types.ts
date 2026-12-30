@@ -425,7 +425,17 @@ export interface Served {
 
 export type CaliperCoinResponse =
   | { supported: true; report: CaliperReport; served: Served }
-  | { supported: false; report: UnsupportedReport; served: Served };
+  | {
+      supported: false;
+      report: UnsupportedReport;
+      /**
+       * The general check, for a contract that Caliper has no rules for. Absent when the address has no
+       * code; null with `generalNote` when it could not be built this time.
+       */
+      general?: import("./general.js").GeneralReport | null;
+      generalNote?: string;
+      served: Served;
+    };
 
 export interface CaliperTradeResponse {
   receipt: TradeReceipt;

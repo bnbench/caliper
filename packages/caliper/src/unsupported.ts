@@ -14,9 +14,9 @@ const REASONS: Record<UnsupportedReport["reasonCode"], string> = {
   wrong_chain: "This network is not one Caliper covers.",
   not_a_contract: "There is no contract at this address on this network.",
   not_bnbench_launch:
-    "This token was not created by a BNBench launchpad on this network. Caliper checks a coin against the rules of the BNBench contracts that made it; it has no rules for other tokens, so nothing was checked.",
+    "This token was not created by a BNBench launchpad on this network. Caliper checks a coin against the rules of the BNBench contracts that made it; it has no rules for other tokens, so nothing was checked against launch terms.",
   flap_coin:
-    "This coin was launched on Flap through BNBench. Its supply, curve, tax and liquidity follow Flap's contracts, which Caliper does not cover; nothing was checked.",
+    "This coin was launched on Flap through BNBench. Its supply, curve, tax and liquidity follow Flap's contracts, which Caliper does not cover; nothing was checked against launch terms.",
   cas20_set_coin:
     "This coin is a CAS20 token. Its roles and rules are read by the CAS20 check; the fee and pool checks of Caliper do not cover this contract set yet.",
 };

@@ -13,3 +13,5 @@ export * from "./proofs.js";
 export * from "./report.js";
 export * from "./trade.js";
 export * from "./ruleset.js";
+export * from "./selectors.js";
+export * from "./general.js";

@@ -95,7 +95,7 @@ const basicsAbi = [
 const lower = (a: string) => a.toLowerCase();
 const errText = (e: unknown) => ((e as { shortMessage?: string })?.shortMessage ?? (e as Error)?.message ?? String(e)).slice(0, 300);
 
-function checkpoint(chainId: number, b: { number: bigint | null; hash: Hex | null; timestamp: bigint }): BscCheckpoint {
+export function checkpoint(chainId: number, b: { number: bigint | null; hash: Hex | null; timestamp: bigint }): BscCheckpoint {
   if (b.number === null || b.hash === null) throw new Error("the node returned a pending block");
   return { chainId, blockNumber: Number(b.number), blockHash: lower(b.hash), timestamp: Number(b.timestamp) };
 }
@@ -137,7 +137,7 @@ interface Planned {
   args: readonly unknown[];
 }
 
-async function aggregate(client: PublicClient, blockNumber: bigint, calls: Planned[]): Promise<{ values: Map<string, unknown>; failed: Record<string, string> }> {
+export async function aggregate(client: PublicClient, blockNumber: bigint, calls: Planned[]): Promise<{ values: Map<string, unknown>; failed: Record<string, string> }> {
   const values = new Map<string, unknown>();
   const failed: Record<string, string> = {};
   const data = encodeFunctionData({
@@ -401,10 +401,10 @@ export async function captureState(
 
 /** EIP-1967 slots: keccak256("eip1967.proxy.implementation") - 1 and keccak256("eip1967.proxy.admin") - 1. */
 const eip1967 = (label: string): Hex => toHex(BigInt(keccak256(stringToHex(label))) - 1n, { size: 32 });
-const SLOT_IMPLEMENTATION = eip1967("eip1967.proxy.implementation");
-const SLOT_ADMIN = eip1967("eip1967.proxy.admin");
+export const SLOT_IMPLEMENTATION = eip1967("eip1967.proxy.implementation");
+export const SLOT_ADMIN = eip1967("eip1967.proxy.admin");
 
-const slotAddress = (word: Hex | undefined): string | null => {
+export const slotAddress = (word: Hex | undefined): string | null => {
   if (!word) return null;
   const v = BigInt(word);
   if (v === 0n || v >> 160n !== 0n) return null;

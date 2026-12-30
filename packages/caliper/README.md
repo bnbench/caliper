@@ -19,6 +19,7 @@ How to use it, step by step, with real output: [docs/USING.md](../../docs/USING.
 | `src/proofs.ts` | Which Lean claims apply to this coin, and when they do not |
 | `src/report.ts` | The whole report and its digest |
 | `src/unsupported.ts` | The answer for any other token |
+| `src/general.ts`, `src/selectors.ts`, `src/probe.ts`, `src/node/general.ts` | The general check of any token: observations, function names in code, one simulated trade |
 | `src/lab.ts` | The worked example and its altered copies ("Try a mismatch") |
 | `src/node/` | Everything that touches a node or a file: capture, proof manifest loader, command line |
 | `references.json` | Reference builds of every contract of both sets and the PoolManager (made by `scripts/build-references.mjs`) |

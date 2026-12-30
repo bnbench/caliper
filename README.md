@@ -31,14 +31,23 @@ was checked:
 
 Anything that could not be read is `unknown` with the reason. It is never turned into a pass.
 
+**Any other token on BNB Smart Chain** gets the general check: who controls it, which powers its code
+names (mint, pause, blocklist, fee and limit setters), one simulated buy, transfer and sell with the
+tax they pay, and where the pool's liquidity token sits. These are observations with their limits
+stated, not a verdict:
+
+```sh
+caliper check <token address> --rpc https://bsc-dataseed.bnbchain.org
+```
+
 ## What is in this repository
 
 | Folder | What |
 | --- | --- |
 | `packages/caliper` | The library and the `caliper` command: evidence model, the fee rules written again from the Solidity, report builders, recorded mainnet coins and trades |
 | `proofs` | Lean 4 proofs about the fee split, the fee dial, referrals, the seat-time discount, the launch surcharge and Rune unit conversion; vectors; the check script |
-| `contracts` | The BNBench contracts Caliper checks (two contract sets and the bridge), and tests that run the Lean model's vectors on them |
-| `packages/caliper/examples` | Four short programs to run and copy from: a fee split, a receipt from recorded data, a receipt from your own node, a whole coin report |
+| `contracts` | The BNBench contracts Caliper checks (two contract sets and the bridge), tests that run the Lean model's vectors on them, and the never-deployed probe the general check simulates a trade with |
+| `packages/caliper/examples` | Five short programs to run and copy from: a fee split, a receipt from recorded data, a receipt from your own node, a whole coin report, the general check of any token |
 | `docs` | [How to use it](docs/USING.md), [how to add your own rules](docs/ADDING-A-RULESET.md), [how it is built](docs/DESIGN.md), a [design note](docs/GUARDED-EXECUTION.md) |
 
 ## Quick start

@@ -10,6 +10,7 @@ BNBench. Every output shown here is real, copied from a run on 30 Dec 2026.
 - [1. On the website](#1-on-the-website)
 - [2. From the command line](#2-from-the-command-line)
 - [3. In your own code](#3-in-your-own-code)
+- [The general check: any token](#the-general-check-any-token)
 - [How to read a result](#how-to-read-a-result)
 - [What it covers](#what-it-covers)
 - [When something is unknown](#when-something-is-unknown)
@@ -51,7 +52,8 @@ Caliper is live at <https://bnbench.fun/caliper>, and on the testnet site at
 <https://testnet.bnbench.fun/caliper>.
 
 1. Paste a coin's contract address. A coin launched on a BNBench pool gets the full report. Any other
-   token gets a short list of what its address answers, marked as observations.
+   token on BNB Smart Chain gets [the general check](#the-general-check-any-token): who controls it,
+   what its code can do, one simulated buy and sell, and where its liquidity sits.
 2. Open **Check a trade** and paste a transaction hash to see that trade's fee, line by line.
 3. **Download JSON** saves the report exactly as it was served. **Download inputs** saves everything the
    report was computed from. With those two files you can leave the site and check its work
@@ -63,8 +65,8 @@ The same data is served as JSON under `https://bnbench.fun`. These are read-only
 
 | Address | Gives |
 | --- | --- |
-| `/v1/caliper/<token>` | A coin's report |
-| `/v1/caliper/<token>/capture` | The inputs of that report |
+| `/v1/caliper/<token>` | A coin's report; for a token outside BNBench, the general check under `general` |
+| `/v1/caliper/<token>/capture` | The inputs of that report, or of that general check |
 | `/v1/caliper/<token>/trade/<tx>?logIndex=<n>` | One trade's receipt (`logIndex` only when a transaction holds several trades) |
 | `/v1/caliper/<token>/trade/<tx>/capture` | The inputs of that receipt |
 | `/v1/caliper/rules/<ruleset id>` | The rules a report was made with |
@@ -162,6 +164,8 @@ The amounts are in the quote token's smallest unit. The last line is explained u
 | `caliper compare <report.json> <capture.json>` | Two files | Rebuilds and compares; exit 1 on any difference |
 | `caliper recheck <capture.json> --rpc <url>` | A node | Reads the inputs again from your node and compares |
 | `caliper recheck-trade <tx> --rpc <url> --deployments <file> [--log N]` | A node | Builds a trade's receipt from your node alone |
+| `caliper check <token> --rpc <url> [--out f] [--capture f]` | A node | The general check of any token, from your node alone |
+| `caliper general <general-capture.json>` | A file | Rebuilds a general check from its inputs, offline |
 | `caliper vectors <fees.json>` | A file | Runs the fee rules on the proofs' published cases |
 | `caliper bundle <proofs dir>` | A folder | Checks that the proof files are the ones the manifest lists |
 
@@ -301,6 +305,122 @@ digest 0x70777fabd36e44733428128d5a28cd2c9ebfa0b1c0f10ccaddb53e4d2c97d508
 To capture a coin from a node yourself, see `captureLaunch`, `captureCode` and `captureState` in
 `packages/caliper/src/node/chain.ts`, and `scripts/capture-fixture.mjs` for how they are put together.
 
+## The general check: any token
+
+A coin launched on BNBench can be checked against the terms it was launched with. A token from
+anywhere else has no such terms, so Caliper cannot say whether it "matches". What it can do is read
+what the chain shows about any token and say it plainly. That is the general check.
+
+```sh
+caliper check 0xA57ac35CE91Ee92CaEfAA8dc04140C8e232c2E50 --rpc https://bsc-dataseed.bnbchain.org
+```
+
+```
+Pitbull (PIT)  0xa57ac35ce91ee92caefaa8dc04140c8e232c2e50
+BNB Smart Chain, block 142373418. Observations only: nothing here is a verdict, and there is no score.
+
+IDENTITY
+  no       Can the code behind this address be replaced?
+           The address is not one of the proxy kinds Caliper knows, and its code has no upgrade function by a known name.
+  no       Does one address own the token?
+           The owner is the zero or dead address, so nobody can use owner-only functions.
+
+POWERS
+  no       Can new coins be created?
+           None of the 5 function names Caliper knows for this is in the code.
+  no       Can transfers be paused?
+           None of the 6 function names Caliper knows for this is in the code.
+  no       Is there a switch for trading?
+           None of the 8 function names Caliper knows for this is in the code.
+  no       Can an address be blocked?
+           None of the 27 function names Caliper knows for this is in the code.
+  yes      Can the fee on transfers be changed?
+           The code has a function by this name: setTaxFeePercent(uint256), setLiquidityFeePercent(uint256).
+  yes      Can limits per trade or per wallet be set?
+           The code has a function by this name: setMaxTxPercent(uint256).
+
+TRADING
+  yes      Is there a pool to trade it in?
+           PancakeSwap V2 has a pool for it against WBNB.
+  yes      Did a small test buy go through?  [simulated]
+           The buy went through.
+  yes      Does a buy lose part on the way?  [simulated]
+           3.99% less arrived than the pool quoted.
+  yes      Did a transfer between two wallets go through?  [simulated]
+           The transfer went through, and 3.99% less arrived than was sent.
+  yes      Did the test sell go through?  [simulated]
+           The sell went through.
+  yes      Does a sell lose part on the way?  [simulated]
+           3.99% less arrived than the pool quoted.
+
+LIQUIDITY
+  no       Is the pool's liquidity token burned?
+           0% of the pool's liquidity tokens sit at the dead or zero address, where nobody can withdraw them.
+  no       Is the pool's liquidity token held by a known locker?
+           None of the pool's liquidity tokens is held by a locker Caliper knows.
+
+NOT CHECKED
+  - Who holds the coins. A list of holders cannot be read from a node; it needs an index of every transfer.
+  - Whether the source code is published and matches the code at the address.
+  - What the functions found in the code do, and who may call them. Only their names were matched.
+  - Rules written inside the transfer function under no name of their own: a tax, a limit or a block can live there.
+  - Pools on other exchanges, PancakeSwap V3 pools and bonding curves. Only the V2 pools named here were read and traded through.
+  - Other wallets, other trade sizes and later blocks. The simulated trade is one small trade from one new contract at one block.
+  - When a locker releases liquidity tokens, and who can withdraw them then.
+
+digest 0xffd834cab66d94fc6723a5dd689c49a12a907cc98944d81d74bbbf7095961a1b
+```
+
+Sixteen questions, always the same ones, in four groups:
+
+| Group | What is read | How |
+| --- | --- | --- |
+| Identity | The owner the token names; whether the code behind the address can be replaced (EIP-1967 proxy slots, EIP-1167 copies, upgrade functions) | `onchain` |
+| Powers | Function names in the code for creating coins, pausing, a trading switch, blocking addresses, changing a fee, setting limits | `onchain` |
+| Trading | The PancakeSwap V2 pool; one buy of 0.005 BNB, a transfer of a quarter of it to a fresh address, a sell of the rest; how much less arrived than the pool quoted | `simulated` |
+| Liquidity | The share of the pool's liquidity token at the dead and zero addresses, and in a known locker | `onchain` |
+
+Each answer is `yes`, `no`, `partly`, `unknown` or `not_applicable`, with a sentence, the values read,
+a `scope` saying what the answer does not show, and its sources. `look: true` marks an answer a reader
+usually wants to know about. It is not a verdict: Cake has an owner and a mint function, and USDC is
+an upgradeable proxy.
+
+**How the trade is simulated.** Caliper asks the node for one `eth_call` with a *state override*: for
+that one call, the code of a small contract
+([`contracts/src/caliper/TradeProbe.sol`](../contracts/src/caliper/TradeProbe.sol)) is laid over an
+unused address and given 0.005 BNB. It buys through the router, transfers, approves and sells, and
+returns what happened at each step, including the token's own revert text. The node throws the call
+away. The probe is never deployed, nothing is sent, and no key is involved. Its behaviour on tokens
+with a known tax, a blocked sale and a blocked transfer is tested in
+`contracts/test/caliper/CaliperProbe.t.sol`.
+
+**What it does not show.** Every report lists this, and it matters more than the answers:
+
+- Names were matched, not behaviour. A function found may be harmless; a tax, a limit or a block can
+  live inside the transfer function under no name at all.
+- One small trade from one new contract at one block. A token can treat wallets, other addresses,
+  larger trades or later blocks differently, and an owner may change the rules afterwards.
+- Holders, published source code, other exchanges, PancakeSwap V3 pools, bonding curves and unlock
+  dates are not read.
+
+There is no score, and nothing here is proved. `unknown` means a read failed, never "no".
+
+In your own code (`examples/general-check.mjs`):
+
+```js
+import { createPublicClient, http } from "viem";
+import { buildGeneral } from "@bnbench/caliper";
+import { captureGeneral, networkOf } from "@bnbench/caliper/node";
+
+const client = createPublicClient({ transport: http("https://bsc-dataseed.bnbchain.org") });
+const capture = await captureGeneral(client, { network: networkOf(56), token });
+const report = buildGeneral(capture); // a pure function: the same capture gives the same digest
+```
+
+A capture costs 5 node calls for a token with no pool, 7 with one, and up to 9 for a proxy. Keep the
+capture (`--capture file.json`) and `caliper general file.json` rebuilds the same answers offline. The
+node must allow state overrides in `eth_call`; BNB Chain's public nodes do.
+
 ## How to read a result
 
 Every check has the same fields (`packages/caliper/src/types.ts`):
@@ -347,7 +467,8 @@ report. The digest names the contents; it does not vouch for the inputs.
 | Coin | Result |
 | --- | --- |
 | Launched on a BNBench pool, first or second contract set | The full report |
-| Any other token on BNB Smart Chain | "Unsupported contract" with a reason, plus a few observed facts (name, symbol, decimals, supply, an owner if it names one, whether it is a proxy). No launch terms exist to check it against |
+| Any other token on BNB Smart Chain | [The general check](#the-general-check-any-token): observations and one simulated trade. No launch terms exist to check it against, so nothing passes or fails |
+| An address with no code | "Unsupported contract", with the reason |
 
 The proofs cover a model of the fee and unit arithmetic, not the deployed bytecode. That link is tested
 on the real contracts, not proved. The README lists what still has to be trusted: Bitcoin custody and
