@@ -1,8 +1,14 @@
 # Caliper
 
 Caliper measures a coin against the rules of the contracts that made it, using public chain data, and
-shows the result as a list of separate checks. It is the checker behind the "Caliper" pages of
-[BNBench](https://bnbench.fun), a launchpad for Bitcoin Runes on BNB Smart Chain.
+shows the result as a list of separate checks. It is the checker behind the Caliper pages of
+[BNBench](https://bnbench.fun), a launchpad for Bitcoin Runes on BNB Smart Chain. It only reads: no
+wallet, no key, no transaction.
+
+**New here? Read [docs/USING.md](docs/USING.md):** what Caliper is, and how to use it on the website,
+from the command line and in your own code, with real output for every step.
+
+Try it in a browser, on BNBench's testnet: <https://testnet.bnbench.fun/caliper>.
 
 It answers four questions:
 
@@ -32,7 +38,8 @@ Anything that could not be read is `unknown` with the reason. It is never turned
 | `packages/caliper` | The library and the `caliper` command: evidence model, the fee rules written again from the Solidity, report builders, recorded mainnet coins and trades |
 | `proofs` | Lean 4 proofs about the fee split, the fee dial, referrals, the seat-time discount, the launch surcharge and Rune unit conversion; vectors; the check script |
 | `contracts` | The BNBench contracts Caliper checks (two contract sets and the bridge), and tests that run the Lean model's vectors on them |
-| `docs` | How it is built, how to add your own rules, a design note |
+| `packages/caliper/examples` | Four short programs to run and copy from: a fee split, a receipt from recorded data, a receipt from your own node, a whole coin report |
+| `docs` | [How to use it](docs/USING.md), [how to add your own rules](docs/ADDING-A-RULESET.md), [how it is built](docs/DESIGN.md), a [design note](docs/GUARDED-EXECUTION.md) |
 
 ## Quick start
 
@@ -44,6 +51,13 @@ cd caliper
 pnpm install
 pnpm build
 pnpm test          # rebuilds reports from recorded mainnet data; no network
+```
+
+See where a trade's fee goes, with no node at all:
+
+```sh
+node packages/caliper/examples/fee-split.mjs
+node packages/caliper/examples/receipt-offline.mjs
 ```
 
 Check a real trade from your own node (any BNB Smart Chain node; one that keeps old state gives more):
@@ -83,8 +97,7 @@ Rebuild a report you downloaded and compare it with its inputs, offline:
 node packages/caliper/dist/node/cli.js compare report.json inputs.json
 ```
 
-All commands: `report`, `trade`, `compare`, `vectors`, `bundle`, `recheck`, `recheck-trade`
-(`packages/caliper/README.md`).
+All commands, and how to use Caliper as a library: [docs/USING.md](docs/USING.md).
 
 ## The proofs
 
@@ -124,8 +137,9 @@ Bitcoin custody and the attester. `proofs/claims.json` lists these under `notPro
 ## Build on it
 
 Caliper's builders are pure functions: the same captured inputs always give the same report and the
-same digest. To check coins of another launchpad, or a new BNBench contract set, add a ruleset:
-`docs/ADDING-A-RULESET.md`. Reports already made keep the ruleset id they were made with.
+same digest. Use them in your own program ([docs/USING.md](docs/USING.md#3-in-your-own-code)). To check
+coins of another launchpad, or a new BNBench contract set, add a ruleset:
+[docs/ADDING-A-RULESET.md](docs/ADDING-A-RULESET.md). Reports already made keep the ruleset id they were made with.
 
 Everything of ours here is MIT (`LICENSE`). Third-party code and what is derived from it: `NOTICE.md`.
 

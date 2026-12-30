@@ -3,6 +3,8 @@
 Caliper: turn public chain data into a report of separate checks for one coin, one
 trade and the coin's Bitcoin side. Read-only. No overall score.
 
+How to use it, step by step, with real output: [docs/USING.md](../../docs/USING.md). Runnable examples: `examples/`.
+
 ## Parts
 
 | File | What it does |
