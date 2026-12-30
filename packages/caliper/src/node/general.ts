@@ -20,6 +20,7 @@ import { BURN_ADDRESSES, GENERAL_MARKETS, PROBE_ADDRESS, PROBE_CALLER, PROBE_PAY
 import { TRADE_PROBE_CODE, tradeProbeAbi } from "../probe.js";
 import type { NetworkInfo } from "../types.js";
 import { SLOT_ADMIN, SLOT_IMPLEMENTATION, aggregate, checkpoint, slotAddress } from "./chain.js";
+import { nodeWords } from "./words.js";
 
 const tokenAbi = parseAbi([
   "function name() view returns (string)",
@@ -44,7 +45,7 @@ const SLOT_BEACON = "0xa3f0ad74e5423aebfd80d3ef4346578335a9a72aeaee59ff6cb3582b3
 const CLONE = /^0x363d3d373d3d3d363d73([0-9a-f]{40})5af43d82803e903d91602b57fd5bf3$/;
 const ZERO = "0x0000000000000000000000000000000000000000";
 const lc = (s: string) => s.toLowerCase();
-const words = (e: unknown): string => String((e as { shortMessage?: string })?.shortMessage ?? (e as Error)?.message ?? e).slice(0, 200);
+const words = (e: unknown): string => nodeWords(e);
 const str = (v: unknown): string | null => (typeof v === "string" ? v.replace(/[\u0000-\u001f\u007f]/g, "").slice(0, 80) : null);
 const big = (v: unknown): string | null => (typeof v === "bigint" ? v.toString() : null);
 

@@ -15,6 +15,7 @@ import { bnbenchHookAbi, bnbenchHookV2Abi, feeVaultV2Abi, runeTokenV2Abi } from 
 import { erc20Events, poolManagerEvents, ZERO } from "../abi.js";
 import type { RawLog, RawReceipt, RawTx, SetAddresses, TradeCapture } from "../capture.js";
 import type { BscCheckpoint, NetworkInfo } from "../types.js";
+import { nodeWords } from "./words.js";
 
 /** Terms of a pool, as `TradeCapture.pools` wants them. The caller supplies them from each coin's cached launch capture. */
 export type PoolLookup = (token: string) => Promise<TradeCapture["pools"][string] | null>;
@@ -154,7 +155,7 @@ export async function captureTrade(
       const at = (i: number, name: string) => {
         const r = res[i];
         if (!r || r.status !== "success") {
-          history.failed[name] = r?.error ? String((r.error as Error).message).slice(0, 200) : "no answer";
+          history.failed[name] = r?.error ? nodeWords(r.error) : "no answer";
           return null;
         }
         return r.result as unknown;
@@ -171,7 +172,7 @@ export async function captureTrade(
         history.seats[`${token}:${seller}`] = { seatedSince: since === null ? null : Number(since), balance: bal === null ? null : (bal as bigint).toString() };
       });
     } catch (e) {
-      history.failed.multicall = String((e as Error).message).slice(0, 300);
+      history.failed.multicall = nodeWords(e, 300);
       for (const r of routerList) history.sitterRouters[r] = null;
       for (const [token, seller] of sellerList) history.seats[`${token}:${seller}`] = { seatedSince: null, balance: null };
     }
@@ -198,7 +199,7 @@ export async function captureTrade(
       }
       history.changedEarlierInBlock = changed;
     } catch (e) {
-      history.failed.getLogs = String((e as Error).message).slice(0, 300);
+      history.failed.getLogs = nodeWords(e, 300);
     }
   } else {
     history.changedEarlierInBlock = false;

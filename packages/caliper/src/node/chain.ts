@@ -29,6 +29,7 @@ import { DEAD } from "../abi.js";
 import type { CodeCapture, LaunchCapture, RawLog, RawReceipt, RawTx, SetAddresses, StateCapture } from "../capture.js";
 import { currencyId, decodeSlot0, poolLiquiditySlot, poolStateSlot, positionKey, positionSlot } from "../poolid.js";
 import type { BscCheckpoint, NetworkInfo, UnsupportedReport } from "../types.js";
+import { nodeWords } from "./words.js";
 
 export interface ChainCapture {
   launch: LaunchCapture | null;
@@ -93,7 +94,7 @@ const basicsAbi = [
 ] as const;
 
 const lower = (a: string) => a.toLowerCase();
-const errText = (e: unknown) => ((e as { shortMessage?: string })?.shortMessage ?? (e as Error)?.message ?? String(e)).slice(0, 300);
+const errText = (e: unknown) => nodeWords(e, 300);
 
 export function checkpoint(chainId: number, b: { number: bigint | null; hash: Hex | null; timestamp: bigint }): BscCheckpoint {
   if (b.number === null || b.hash === null) throw new Error("the node returned a pending block");

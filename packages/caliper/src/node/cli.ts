@@ -37,6 +37,7 @@ import { chainPoolLookup, networkOf, setsFromDeployment } from "./pools.js";
 import { captureTrade, toRawReceipt, toRawTx } from "./trade.js";
 import { buildGeneral, type GeneralCapture, type GeneralReport } from "../general.js";
 import { captureGeneral } from "./general.js";
+import { nodeWords } from "./words.js";
 
 const out = (s: string) => process.stdout.write(s + "\n");
 const err = (s: string) => process.stderr.write(s + "\n");
@@ -241,7 +242,8 @@ if (import.meta.url === `file://${process.argv[1]}` || process.argv[1]?.endsWith
   main(process.argv.slice(2)).then(
     (code) => process.exit(code),
     (e) => {
-      err(String((e as Error).message ?? e));
+      // the first line only: the full text of a node error repeats the node's address, which can hold a key
+      err(nodeWords(e, 400));
       process.exit(2);
     },
   );
