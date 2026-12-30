@@ -8,7 +8,7 @@ wallet, no key, no transaction.
 **New here? Read [docs/USING.md](docs/USING.md):** what Caliper is, and how to use it on the website,
 from the command line and in your own code, with real output for every step.
 
-Try it in a browser, on BNBench's testnet: <https://testnet.bnbench.fun/caliper>.
+Try it in a browser: <https://bnbench.fun/caliper>.
 
 It answers four questions:
 

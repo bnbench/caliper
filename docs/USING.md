@@ -47,8 +47,8 @@ list of checks, each with one label for how it was checked. What could not be re
 
 ## 1. On the website
 
-Caliper is live on BNBench's testnet site: <https://testnet.bnbench.fun/caliper>. It is not on the
-mainnet site yet.
+Caliper is live at <https://bnbench.fun/caliper>, and on the testnet site at
+<https://testnet.bnbench.fun/caliper>.
 
 1. Paste a coin's contract address. A coin launched on a BNBench pool gets the full report. Any other
    token gets a short list of what its address answers, marked as observations.
@@ -56,10 +56,10 @@ mainnet site yet.
 3. **Download JSON** saves the report exactly as it was served. **Download inputs** saves everything the
    report was computed from. With those two files you can leave the site and check its work
    (next section).
-4. **Try a mismatch** (<https://testnet.bnbench.fun/caliper/lab>) lets you change one number in a worked
+4. **Try a mismatch** (<https://bnbench.fun/caliper/lab>) lets you change one number in a worked
    example and watch which checks fail.
 
-The same data is served as JSON. These are read-only and limited per visitor:
+The same data is served as JSON under `https://bnbench.fun`. These are read-only and limited per visitor:
 
 | Address | Gives |
 | --- | --- |
@@ -91,14 +91,14 @@ Nothing here needs a key, a wallet or a paid node.
 Download a report and its inputs (from the buttons on a report page, or directly):
 
 ```sh
-TOKEN=0x2ee3ff2a23e98e5a7d0daae8a4c0dbab7b5a1bf6
-curl -s https://testnet.bnbench.fun/v1/caliper/$TOKEN -o report.json
-curl -s https://testnet.bnbench.fun/v1/caliper/$TOKEN/capture -o capture.json
+TOKEN=0x1168c69d4c7e961af6d22c63205088c02323c0be
+curl -s https://bnbench.fun/v1/caliper/$TOKEN -o report.json
+curl -s https://bnbench.fun/v1/caliper/$TOKEN/capture -o capture.json
 caliper compare report.json capture.json
 ```
 
 ```
-The report follows from the inputs: digest 0xc374d0321bf66308d9518da6ddc24273cadebb292ca9c9f91ac4f6135d4369cf.
+The report follows from the inputs: digest 0xb634facf9006a94cccf84b5d2693b47dc248da17a6945b7a5bcc8454cfe5a23c.
 This shows the report was computed from these inputs. It does not show the inputs are true: run `recheck` against your own node for that.
 ```
 
@@ -110,16 +110,16 @@ anyone changed a number in the report, it lists the fields that differ and exits
 `compare` cannot tell whether the inputs were made up. A node you choose can:
 
 ```sh
-caliper recheck capture.json --rpc https://bsc-testnet-dataseed.bnbchain.org
+caliper recheck capture.json --rpc https://bsc-dataseed.bnbchain.org
 ```
 
 ```
-same       launch: receipt and every log of 0x05c951bc1d0d13419ab0fbf38ea2162461e4e0d272f6ef4af5bddd48880f66fc
+same       launch: receipt and every log of 0xab24d0edb8b0c728a822b3b00fb917f75db69e91f03b5d09f7bcaf28788d0f34
 same       launch: transaction sender, target, input and value
-same       launch: block 149466235 is still 0x36abb0fcfce0b50b23f2148741b341d0b0406dec22e20bb1c04050fc95b23fae
-same       code of 0x2ee3ff2a23e98e5a7d0daae8a4c0dbab7b5a1bf6 (today's code against the captured code)
+same       launch: block 139174287 is still 0x9b3ea68271f4a96e95cd3d9530610fc0d28aab854e27383125f58f3fb8a6611e
+same       code of 0x1168c69d4c7e961af6d22c63205088c02323c0be (today's code against the captured code)
 ...
-not rechecked  current balances and settings: they were read at block 151489734; a newer block may differ, rebuild a fresh report to compare
+not rechecked  current balances and settings: they were read at block 142369325; a newer block may differ, rebuild a fresh report to compare
 not rechecked  the Bitcoin side (custody units, Rune id, in-flight crossings): these came from BNBench's own index; check the custody address on a Bitcoin explorer
 Everything rechecked matches this node.
 ```
